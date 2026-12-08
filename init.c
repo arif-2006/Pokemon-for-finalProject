@@ -2,91 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "pokemon.h"
 
-#define TYPES_FILE "types.txt"
-#define MOVES_FILE "moves.txt"
-#define POKEMON_FILE "pokemon.txt"
 
-#define NAME_LEN 30
-
-/* Bu alandaki sabitlerin tamamını pdfteki yönergeleri referans alarak yazdım*/
-#define TYPE_COUNT 18
-#define NONE_NAME "None"
-#define ALL_TYPES_COUNT 18
-#define NONE_INDEX TYPE_COUNT - 1
-#define NO_TYPE_SYMBOL "-"
-#define MOVES_PER_POKEMON 4
-#define TEAM_SIZE 6
-#define START_INDEX 1
-#define P1_START_X 0
-#define P1_START_Y 4
-#define P2_START_X 9
-#define P2_START_Y 4
-
-#define PHYSICAL_RANGE 2
-#define SPECIAL_RANGE 4
-
-typedef enum
-{
-    PHYSICAL,
-    SPECIAL
-
-} Category;
-/* Bunun mantığını kavrayamadım ancak txt dosyassı içerisinde physical 2 , special 4  şeklinde tanımlama yapılmış durumda
-belki ileriki dosyaları yazarken anlayabilirim.
-*/
-typedef struct
-{
-    char atkName[NAME_LEN];
-    char defName[NAME_LEN];
-    double multiplier;
-
-} TypeEffect;
-
-typedef struct
-{
-    char name[NAME_LEN];
-    TypeEffect effects[ALL_TYPES_COUNT];
-
-} Type;
-
-typedef struct
-{
-    char name[NAME_LEN];
-    Type type;
-    Category category;
-    double power;
-    int range;
-} Move;
-
-typedef struct
-{
-    int x;
-    int y;
-} Position;
-
-typedef struct
-{
-    char name[NAME_LEN];
-    Type type[2];
-    int maxHP;
-    int currentHP;
-    int attack;
-    int defense;
-    int spAtk;
-    int spDef;
-    int speed;
-    Move moves[MOVES_PER_POKEMON];
-
-} Pokemon;
-
-typedef struct
-{
-    char name[NAME_LEN];
-    Pokemon Pokemons[TEAM_SIZE];
-    Position position;
-    int currentIndex;
-} Player;
 
 // PDF'te değer null ise hata mesajı yazılır ve program sonlandırılır komutu için
 void exitWithError(const char message[])
@@ -132,7 +50,6 @@ int findTypeIndex(Type types[], const char name[])
             return i;
         }
     }
-    exitWithError("Type not found");
     return -1;
 }
 
@@ -230,7 +147,7 @@ void initializeMoves(Type types[], Move **moves, int *moveCount)
 
     for (i = 0; i < count; i++)
     {
-        if (fscan(file, "%29s %29s %29s %lf",
+        if (fscanf(file, "%29s %29s %29s %lf",
                   name, typeName, categoryName, &power) != 4)
         {
             fclose(file);
@@ -241,6 +158,13 @@ void initializeMoves(Type types[], Move **moves, int *moveCount)
         strcpy(list[i].name, name);
         list[i].power = power;
         typeIndex = findTypeIndex(types, typeName);
+                if (typeIndex == -1)
+        {
+            printf("Unknown type: %s (move: %s)\n", typeName, name);
+            fclose(file);
+            free(list);
+            exitWithError("moves.txt contains an unknown type.");
+        } 
         list[i].type = types[typeIndex];
 
         if (strcmp(categoryName, "Physical") == 0)
@@ -276,7 +200,6 @@ void initializePokemons(Type types[], Move *moves, int moveCount, Pokemon **poke
     int maxHP, attack, defense, spAtk, spDef, speed;
     int count;
     int i;
-    int typeIndex1, typeIndex2;
     int k;
     int typeIndex;
     int chosenMoves[MOVES_PER_POKEMON];
@@ -289,7 +212,7 @@ void initializePokemons(Type types[], Move *moves, int moveCount, Pokemon **poke
     }
 
     count = 0;
-    while (fscan(file, "%29s %29s %29s %d %d %d %d %d %d",
+    while (fscanf(file, "%29s %29s %29s %d %d %d %d %d %d",
                  name, typeName1, typeName2, &maxHP, &attack, &defense, &spAtk, &spDef, &speed) == 9)
     {
         count++;
@@ -300,6 +223,13 @@ void initializePokemons(Type types[], Move *moves, int moveCount, Pokemon **poke
         fclose(file);
         exitWithError("pokemon.txt is empty or has an invalid format");
     }
+
+        list = malloc(count * sizeof(Pokemon));
+    if (list == NULL)
+    {
+        fclose(file);
+        exitWithError("Memory allocation for Pokemon failed");
+    }
     fclose(file);
     file = fopen(POKEMON_FILE, "r");
     if (file == NULL)
@@ -307,10 +237,10 @@ void initializePokemons(Type types[], Move *moves, int moveCount, Pokemon **poke
         free(list);
         exitWithError("pokemon.txt could not be reopened");
     }
-
+    
     for (i = 0; i < count; i++)
     {
-        if (scanf(file, "%29s %29s %29s %d %d %d %d %d %d",
+        if (fscanf(file, "%29s %29s %29s %d %d %d %d %d %d",
                   name, typeName1, typeName2, &maxHP, &attack, &defense, &spAtk, &spDef, &speed) != 9)
         {
             fclose(file);
@@ -408,7 +338,7 @@ void initialize(Type types[], Move **moves, int *moveCount,
     initializeTypes(types);
     initializeMoves(types, moves, moveCount);
 
-    if (moveCount < MOVES_PER_POKEMON)
+    if (*moveCount < MOVES_PER_POKEMON)
     {
         free(*moves);
         exitWithError("Not enough moves to give each pokemon 4 different moves.");
