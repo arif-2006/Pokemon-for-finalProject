@@ -208,6 +208,7 @@ void initializePokemons(Type types[], Move *moves, int moveCount, Pokemon **poke
 
     if (file == NULL)
     {
+        free(moves);
         exitWithError("pokemon.txt could not open");
     }
 
@@ -221,6 +222,7 @@ void initializePokemons(Type types[], Move *moves, int moveCount, Pokemon **poke
     if (count == 0)
     {
         fclose(file);
+        free(moves);
         exitWithError("pokemon.txt is empty or has an invalid format");
     }
 
@@ -228,6 +230,7 @@ void initializePokemons(Type types[], Move *moves, int moveCount, Pokemon **poke
     if (list == NULL)
     {
         fclose(file);
+        free(moves);
         exitWithError("Memory allocation for Pokemon failed");
     }
     fclose(file);
@@ -235,6 +238,7 @@ void initializePokemons(Type types[], Move *moves, int moveCount, Pokemon **poke
     if (file == NULL)
     {
         free(list);
+        free(moves);
         exitWithError("pokemon.txt could not be reopened");
     }
     
@@ -245,6 +249,7 @@ void initializePokemons(Type types[], Move *moves, int moveCount, Pokemon **poke
         {
             fclose(file);
             free(list);
+            free(moves);
             exitWithError("pokemon.txt: a line could not be read.");
         }
 
@@ -256,6 +261,7 @@ void initializePokemons(Type types[], Move *moves, int moveCount, Pokemon **poke
             printf("Unknown type: %s pokemon:%s\n", typeName1, name);
             fclose(file);
             free(list);
+            free(moves);
             exitWithError("pokemon.txt contains an unknown type");
         }
         list[i].type[0] = types[typeIndex];
@@ -273,6 +279,7 @@ void initializePokemons(Type types[], Move *moves, int moveCount, Pokemon **poke
                 printf("Unknown type: %s pokemon:%s\n", typeName2, name);
                 fclose(file);
                 free(list);
+                free(moves);
                 exitWithError("pokemon.txt contains an unknown type");
             }
         }

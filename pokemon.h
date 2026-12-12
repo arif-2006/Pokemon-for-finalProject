@@ -27,8 +27,27 @@
 #define PHYSICAL_RANGE 2
 
 #define SUMMARY_LEN 200
+#define ACTION_LEN 98
 
 #define START_INDEX 1
+
+
+
+#define BOARD_SIZE  10
+#define EMPTY_CELL  '.'
+#define P1_SYMBOL   '1'
+#define P2_SYMBOL   '2'
+
+
+#define ACTION_ATTACK 1
+#define ACTION_CHANGE 2
+#define ACTION_MOVE   3
+
+#define MIN_STEP 1
+#define MAX_STEP 3
+
+#define STAB_BONUS 1.5
+
 
 typedef enum
 {
@@ -97,6 +116,8 @@ typedef struct
 
 void exitWithError(const char message[]);
 void pickUniqueRandom(int choosen[], int howMany, int limit);
+int  calculateDistance(Position a, Position b);
+void printBoard(Player *player1, Player *player2);
 void initializeTypes(Type types[]);
 int findTypeIndex(Type types[], const char name[]);
 void initializeMoves(Type types[], Move **moves, int *moveCount);
@@ -106,5 +127,31 @@ void setupPlayer(Player *player, int playerNumber, Pokemon *pokemons,
 void initialize(Type types[], Move **moves, int *moveCount,
                 Pokemon **pokemons, int *pokemonCount,
                 Player *player1, Player *player2);
+
+                void clearInputLine(void);
+int readInt(const char prompt[], int min, int max);
+int countAlive(Player *player);
+int chooseAction(Player *player);
+int chooseAttack(Player *player);
+int chooseSwitch(Player *player);
+Position chooseTarget(Player *player, Player *opponent);
+void chooseDetails(Player *player, Player *opponent, int action,
+                   int *choice, Position *target);
+void appendText(char text[], const char source[]);
+void appendNumber(char text[], int number);
+void applySwitch(Player *player, int newIndex, char text[]);
+void applyMove(Player *player, Player *opponent, Position target, char text[]);
+int isFirstFaster(Player *player1, Player *player2);
+double getEffect(Type *moveType, const char defenderType[]);
+void applyDamage(Player *attacker, Player *defender, int moveIndex, char text[]);
+void applyAttacks(Player *first, Player *second,
+                  int firstAction, int secondAction,
+                  int firstMove, int secondMove,
+                  char firstText[], char secondText[]);
+void replaceFainted(Player *player);
+void playRound(Player *player1, Player *player2, RoundLog *log, int roundNumber);
+void game(Player *player1, Player *player2);
+
+void freeMemory(Move *moves, Pokemon *pokemons);
 
 #endif

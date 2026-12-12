@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "pokemon.h"
 
-int calculationDistance(Position a, Position b)
+int calculateDistance(Position a, Position b)
 {
 
     int dx;
@@ -62,10 +62,10 @@ void printBoard(Player *player1, Player *player2)
     active1 = &player1->Pokemons[player1->currentIndex];
     active2 = &player2->Pokemons[player2->currentIndex];
 
-    printf("\n%s  HP %d/%d   (%d,%d)\n", player1->name, active1->name, active1->currentHP, active1->maxHP,
+    printf("\n%s: %s  HP %d/%d   (%d,%d)\n", player1->name, active1->name, active1->currentHP, active1->maxHP,
            player1->position.x, player1->position.y);
-    printf("\n%s  HP %d/%d   (%d,%d)\n", player2->name, active2->name, active2->currentHP, active2->maxHP,
+    printf("%s: %s  HP %d/%d   (%d,%d)\n", player2->name, active2->name, active2->currentHP, active2->maxHP,
            player2->position.x, player2->position.y);
 
-           printf("Distance: %d" , calculateDistance(player1->position , player2->position));
+    printf("Distance: %d\n\n", calculateDistance(player1->position, player2->position));
 }
