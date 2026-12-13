@@ -47,7 +47,7 @@
 #define MAX_STEP 3
 
 #define STAB_BONUS 1.5
-
+#define MAX_SEED 9999
 
 typedef enum
 {

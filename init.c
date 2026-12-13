@@ -1,20 +1,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 #include "pokemon.h"
 
 
 
-// PDF'te değer null ise hata mesajı yazılır ve program sonlandırılır komutu için
+
 void exitWithError(const char message[])
 {
 
     printf("Error: %s\n", message);
     exit(1);
 }
-/*Bu bölüm genel seçimler için yazdıpım fonksiyon pokemonlar seçilirken howmany parametresi 6
-hamle seçilirken homany paremetresi 4 olarcak*/
+
 void pickUniqueRandom(int choosen[], int howMany, int limit)
 {
     int i, j;
@@ -324,6 +322,7 @@ void setupPlayer(Player *player, int playerNumber, Pokemon *pokemons,
             strcpy(player->name, "Player2");
         }
     }
+    clearInputLine();
 
     pickUniqueRandom(chosen, TEAM_SIZE, pokemonCount);
     for (i = 0; i < TEAM_SIZE; i++)
@@ -340,7 +339,7 @@ void initialize(Type types[], Move **moves, int *moveCount,
                 Player *player1, Player *player2)
 {
     // Main dosyasında tekrar tekrar rand sayı bulmak istemediğim için buraya çağırıyorum
-    srand((unsigned int)time(NULL));
+    srand((unsigned int)readInt("Enter a number to shuffle the teams", 1, MAX_SEED));
 
     initializeTypes(types);
     initializeMoves(types, moves, moveCount);
@@ -364,5 +363,4 @@ void initialize(Type types[], Move **moves, int *moveCount,
     setupPlayer(player2, 2, *pokemons, *pokemonCount, P2_START_X, P2_START_Y);
 }
 
-/*Basit seviyeden başladım staticleri ve değerleri sonrasında tekrardan .h dosyasına ekleyerek
-tek global dosyada toparlayacağım. Şuanda tam manasıyla enum ve struct tanımlamalarını kafamda kuramadım*/
+
