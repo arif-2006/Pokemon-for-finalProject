@@ -21,7 +21,7 @@ int readInt(const char prompt[], int min, int max)
     int result;
     while (1)
     {
-        printf("%s (%d - %d)", prompt, min, max);
+        printf("%s (%d-%d):", prompt, min, max);
         result = scanf("%d", &value);
 
         if (result == EOF)
